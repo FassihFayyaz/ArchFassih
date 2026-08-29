@@ -1,48 +1,47 @@
-# My Arch Linux Setup Installation Script
+# ArchFassih
 
-Script to take a fresh `archinstall` minimal install (niri profile) up to my working niri + Noctalia setup.
+Interactive installer for a fresh Arch Linux `archinstall` minimal install using the **niri (waybar)** profile. It builds a niri + Noctalia desktop with optional CachyOS, Chaotic-AUR, applications, theming, and gaming support.
 
-## Baseline: what archinstall already sets up
+## Baseline
 
-1. Run `archinstall` with the **niri (waybar)** profile.
-2. During archinstall, select:
-   - NVIDIA drivers
-   - `sddm` as display manager
-   - `pipewire` for audio
-   - `linux-zen` as kernel
-   - All fonts **except** `noto-cjk`
-3. The niri profile installs: `niri`, `alacritty`, `fuzzel`, `mako`, `xorg-xwayland`, `waybar`, `swaybg`, `swayidle`, `swaylock`, `xdg-desktop-portal-gnome`.
-4. **Limine** is chosen as the bootloader (not systemd-boot or GRUB).
+During `archinstall`, select:
 
-After first boot the script takes over.
+- **niri (waybar)** profile and **Limine** bootloader
+- NVIDIA drivers, `sddm`, `pipewire`, and `linux-zen`
+- All fonts except `noto-cjk`
 
-## Current status
+The profile already provides niri, Alacritty, Fuzzel, Mako, Waybar, Sway utilities, XWayland, and the GNOME desktop portal.
 
-- [x] Install Noctalia shell and configure niri to use it (removes `waybar` + `fuzzel`)
-- [x] Install CachyOS repos and CachyOS kernel
-- [x] Install Chaotic-AUR
-- [x] Install essential apps
-- [x] Install utilities and shell tools
-- [x] Install fonts, GTK/QT theming, gaming packages
-- [ ] More steps coming...
+## What `install.sh` offers
+
+Each section is optional and prompted interactively:
+
+- Noctalia shell (removes packages it replaces)
+- CachyOS repositories, kernel, and Limine hook
+- Chaotic-AUR
+- Essential apps: Fastfetch, Zed, OpenCode, GitHub CLI, btop, Obsidian, EasyEffects, XWayland Satellite, Brave, Vesktop, and power-profiles-daemon
+- Flatpak with Stremio and Flatseal
+- Utilities, shell tools, and JetBrains Mono Nerd Font
+- GTK/Qt theming with nwg-look, Papirus, Adwaita, qt5ct, qt6ct, and Kvantum
+- Gaming: Steam, Lutris, GOverlay, MangoHud, GameMode, and ProtonPlus
+
+The script uses `sudo`, modifies package repositories, updates packages, and may remove packages when Noctalia is selected.
+
+## Usage
+
+```bash
+git clone https://github.com/FassihFayyaz/ArchFassih.git
+cd ArchFassih
+chmod +x install.sh
+./install.sh
+```
 
 ## Dotfiles
 
-Dotfiles live in a separate repo: [FassihFayyaz/dotfiles](https://github.com/FassihFayyaz/dotfiles).
-
-After cloning, symlink everything into your home directory with GNU Stow:
+Dotfiles are maintained separately in [FassihFayyaz/dotfiles](https://github.com/FassihFayyaz/dotfiles):
 
 ```bash
 git clone https://github.com/FassihFayyaz/dotfiles.git ~/dotfiles
 cd ~/dotfiles
 stow -t ~ */
-```
-
-## Usage
-
-```bash
-git clone https://github.com/fassihfayyaz/archfassih.git
-cd archfassih
-chmod +x install.sh
-./install.sh
 ```
