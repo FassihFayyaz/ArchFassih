@@ -5,6 +5,8 @@
 
 set -euo pipefail
 
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+
 ###############################################################################
 #   Runs on top of: archinstall minimal with the niri (waybar) profile.      #
 #   archinstall already provides: niri, alacritty, fuzzel, mako, waybar,     #
@@ -263,6 +265,14 @@ if [[ $REPLY == "y" || $REPLY == "Y" ]]; then
 
     echo ":: Installing gaming packages"
     sudo pacman -S --noconfirm steam lutris goverlay mangohud gamemode protonplus
+fi
+
+###############################################################################
+#                        Setup AI-Optimized Swap File                         #
+###############################################################################
+read -p "Setup AI-optimized swap file (default 32GB)? (y/n) " -r
+if [[ $REPLY == "y" || $REPLY == "Y" ]]; then
+    bash "$SCRIPT_DIR/setup-swap.sh"
 fi
 
 echo ":: Done. More sections coming soon."
