@@ -1,23 +1,23 @@
 # ArchFassih
 
-Interactive installer for a fresh Arch Linux `archinstall` minimal install using the **niri (waybar)** profile. It builds a niri + Noctalia desktop with optional CachyOS, Chaotic-AUR, applications, AI tools, theming, gaming, and swap setup.
+Interactive installer for a fresh Arch Linux `archinstall` setup using **Umbriel** and **GRUB**. It builds an Umbriel + Noctalia desktop with optional CachyOS, Chaotic-AUR, applications, AI tools, theming, gaming, and swap setup.
 
 ## Baseline
 
 During `archinstall`, select:
 
-- **niri (waybar)** profile and **Limine** bootloader
-- NVIDIA drivers, `sddm`, `pipewire`, and `linux-zen`
+- **Umbriel** desktop (with Noctalia shell and `noctalia-greeter` / `greetd`) and **GRUB** bootloader
+- `pipewire`, `networkmanager`, `bluez`, NVIDIA drivers, and `linux-zen`
 - All fonts except `noto-cjk`
 
-The profile already provides niri, Alacritty, Fuzzel, Mako, Waybar, Sway utilities, XWayland, and the GNOME desktop portal.
+This baseline provides `umbriel`, `xdg-desktop-portal-umbriel`, `noctalia`, `noctalia-greeter` (`greetd`), `grub`, `efibootmgr`, XWayland, Alacritty, and Firefox.
 
 ## What `install.sh` offers
 
 Each section is optional and prompted interactively:
 
-- Noctalia shell (removes packages it replaces)
-- CachyOS repositories, kernel, and Limine hook
+- Umbriel + Noctalia shell and Noctalia greeter (`umbriel`, `xdg-desktop-portal-umbriel`, `noctalia`, `noctalia-greeter` with `greetd`, removing replaced packages if present)
+- CachyOS repositories, kernel (`linux-cachyos`), optional `os-prober`, and GRUB config update
 - Chaotic-AUR
 - Essential apps: Kitty (replaces Alacritty), Luciole, Fastfetch, Zed, OpenCode, GitHub CLI, btop, Obsidian, EasyEffects, XWayland Satellite, Brave, Vesktop, and power-profiles-daemon
 - AI apps (selectable): Antigravity, ChatGPT Desktop, Claude Code, Claude Desktop, and OpenAI Codex

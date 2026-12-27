@@ -8,25 +8,37 @@ set -euo pipefail
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
 ###############################################################################
-#   Runs on top of: archinstall minimal with the niri (waybar) profile.      #
-#   archinstall already provides: niri, alacritty, fuzzel, mako, waybar,     #
-#   swaybg, swayidle, swaylock, sddm, pipewire, nvidia drivers, linux-zen.   #
+#   Runs on top of: archinstall with Umbriel + Noctalia (or minimal).        #
+#   archinstall baseline provides: umbriel, xdg-desktop-portal-umbriel,      #
+#   noctalia, noctalia-greeter (greetd), grub, efibootmgr, pipewire,         #
+#   networkmanager, bluez, linux-zen, and base fonts.                        #
 ###############################################################################
 
-echo ":: ArchFassih setup for niri"
+echo ":: ArchFassih setup for Umbriel"
 
 ###############################################################################
-#                        Install Noctalia shell                              #
+#                   Install Umbriel + Noctalia shell                          #
 ###############################################################################
-read -p "Install Noctalia shell and set up niri for it? (y/n) " -r
+read -p "Install Umbriel, Noctalia shell, and Noctalia greeter? (y/n) " -r
 if [[ $REPLY == "y" || $REPLY == "Y" ]]; then
-    echo ":: Installing noctalia"
-    sudo pacman -S --noconfirm noctalia
+    echo ":: Installing umbriel, xdg-desktop-portal-umbriel, noctalia, and noctalia-greeter"
+    sudo pacman -S --noconfirm --needed umbriel xdg-desktop-portal-umbriel noctalia noctalia-greeter
 
-    echo ":: Removing waybar, fuzzel, network-manager-applet, swaylock, playerctl, htop (Noctalia replaces them)"
-    sudo pacman -Rns --noconfirm waybar fuzzel network-manager-applet swaylock playerctl htop
+    echo ":: Enabling greetd (Noctalia greeter)"
+    sudo systemctl enable greetd
 
-    echo ":: Noctalia installed. (niri config comes from dotfiles)"
+    to_remove=()
+    for pkg in waybar fuzzel network-manager-applet swaylock playerctl htop; do
+        if pacman -Qi "$pkg" &>/dev/null; then
+            to_remove+=("$pkg")
+        fi
+    done
+    if [[ ${#to_remove[@]} -gt 0 ]]; then
+        echo ":: Removing replaced packages: ${to_remove[*]}"
+        sudo pacman -Rns --noconfirm "${to_remove[@]}"
+    fi
+
+    echo ":: Umbriel + Noctalia installed. (Umbriel & Noctalia configs come from dotfiles)"
 fi
 
 ###############################################################################
@@ -46,21 +58,26 @@ if [[ $REPLY == "y" || $REPLY == "Y" ]]; then
 fi
 
 ###############################################################################
-#                  Install CachyOS kernel + limine hook                       #
+#                  Install CachyOS kernel + update GRUB                       #
 ###############################################################################
-read -p "Install CachyOS kernel (linux-cachyos) and set up limine? (y/n) " -r
+read -p "Install CachyOS kernel (linux-cachyos) and update GRUB? (y/n) " -r
 if [[ $REPLY == "y" || $REPLY == "Y" ]]; then
     echo ":: Installing linux-cachyos kernel and headers"
-    sudo pacman -S --noconfirm linux-cachyos linux-cachyos-headers
+    sudo pacman -S --noconfirm --needed linux-cachyos linux-cachyos-headers
 
-    echo ":: Installing limine-mkinitcpio-hook (auto-manages kernel boot entries)"
-    sudo pacman -S --noconfirm limine-mkinitcpio-hook
+    read -p "Enable os-prober for GRUB (detect other OSes like Windows)? (y/n) " -r
+    if [[ $REPLY == "y" || $REPLY == "Y" ]]; then
+        echo ":: Installing os-prober"
+        sudo pacman -S --noconfirm --needed os-prober
+        if grep -Eq '^#?GRUB_DISABLE_OS_PROBER=' /etc/default/grub; then
+            sudo sed -Ei 's/^#?GRUB_DISABLE_OS_PROBER=.*/GRUB_DISABLE_OS_PROBER=false/' /etc/default/grub
+        else
+            echo 'GRUB_DISABLE_OS_PROBER=false' | sudo tee -a /etc/default/grub >/dev/null
+        fi
+    fi
 
-    echo ":: Removing stale archinstall limine configs (limine loads them before the hook-managed /boot/limine.conf)"
-    sudo rm -f /boot/EFI/BOOT/limine.conf /boot/limine.conf
-
-    echo ":: Regenerating limine boot entries for all installed kernels"
-    sudo limine-mkinitcpio
+    echo ":: Regenerating GRUB configuration"
+    sudo grub-mkconfig -o /boot/grub/grub.cfg
 fi
 
 ###############################################################################
