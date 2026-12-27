@@ -19,9 +19,12 @@ Each section is optional and prompted interactively:
 - Noctalia shell (removes packages it replaces)
 - CachyOS repositories, kernel, and Limine hook
 - Chaotic-AUR
-- Essential apps: Fastfetch, Zed, OpenCode, GitHub CLI, btop, Obsidian, EasyEffects, XWayland Satellite, Brave, Vesktop, and power-profiles-daemon
+- Essential apps: Kitty (replaces Alacritty), Luciole, Fastfetch, Zed, OpenCode, GitHub CLI, btop, Obsidian, EasyEffects, XWayland Satellite, Brave, Vesktop, and power-profiles-daemon
+- AI apps (selectable): Antigravity, ChatGPT Desktop, Claude Code, Claude Desktop, and OpenAI Codex
+- Audio tools: `pavucontrol`, `alsa-utils`, and `noise-suppression-for-voice`
+- Cloudflare WARP (`cloudflare-warp-bin`)
 - Flatpak with Stremio and Flatseal
-- Utilities, shell tools, and JetBrains Mono Nerd Font
+- Utilities (including GNOME Disks `gnome-disk-utility`, `nano`, and `xdg-user-dirs`), shell tools, and JetBrains Mono Nerd Font
 - GTK/Qt theming with nwg-look, Papirus, Adwaita, qt5ct, qt6ct, and Kvantum
 - Gaming: Steam, Lutris, GOverlay, MangoHud, GameMode, and ProtonPlus
 

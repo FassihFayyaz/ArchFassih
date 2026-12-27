@@ -88,11 +88,82 @@ fi
 read -p "Install essential applications? (y/n) " -r
 if [[ $REPLY == "y" || $REPLY == "Y" ]]; then
     echo ":: Installing essential apps"
-    sudo pacman -S --noconfirm fastfetch zed opencode github-cli btop power-profiles-daemon obsidian easyeffects xwayland-satellite
+    sudo pacman -S --noconfirm kitty luciole fastfetch zed opencode github-cli btop power-profiles-daemon obsidian easyeffects xwayland-satellite
+    if pacman -Qi alacritty &>/dev/null; then
+        echo ":: Removing alacritty (replaced by kitty)"
+        sudo pacman -Rns --noconfirm alacritty
+    fi
     echo ":: Enabling power-profiles-daemon"
     sudo systemctl enable --now power-profiles-daemon
     echo ":: Installing brave-origin-bin and vesktop-bin"
     sudo pacman -S --noconfirm brave-origin-bin vesktop-bin
+fi
+
+###############################################################################
+#                           Install AI applications                           #
+###############################################################################
+read -p "Install AI apps? (y/n) " -r
+if [[ $REPLY == "y" || $REPLY == "Y" ]]; then
+    echo "Select AI apps to install:"
+    echo "  1) antigravity      - Google Antigravity"
+    echo "  2) chatgpt-desktop  - ChatGPT Desktop"
+    echo "  3) claude-code      - Claude Code CLI"
+    echo "  4) claude-desktop   - Claude Desktop"
+    echo "  5) openai-codex     - OpenAI Codex CLI"
+    read -p "Enter numbers separated by spaces (e.g. 1 3), or 'all' to install all: " -r ai_choices
+
+    ai_pkgs=()
+    declare -A ai_seen=()
+    read -ra ai_choice_arr <<< "${ai_choices//,/ }" || true
+
+    if [[ ${#ai_choice_arr[@]} -gt 0 ]]; then
+        for choice in "${ai_choice_arr[@]}"; do
+            pkg=""
+            case "${choice,,}" in
+                all|a)
+                    ai_pkgs=(antigravity chatgpt-desktop claude-code claude-desktop openai-codex)
+                    break
+                    ;;
+                1) pkg="antigravity" ;;
+                2) pkg="chatgpt-desktop" ;;
+                3) pkg="claude-code" ;;
+                4) pkg="claude-desktop" ;;
+                5) pkg="openai-codex" ;;
+                *) echo ":: Unknown option '$choice', skipping" ;;
+            esac
+            if [[ -n "$pkg" && -z "${ai_seen[$pkg]+x}" ]]; then
+                ai_seen["$pkg"]=1
+                ai_pkgs+=("$pkg")
+            fi
+        done
+    fi
+
+    if [[ ${#ai_pkgs[@]} -gt 0 ]]; then
+        echo ":: Installing AI apps: ${ai_pkgs[*]}"
+        sudo pacman -S --noconfirm "${ai_pkgs[@]}"
+    else
+        echo ":: No AI apps selected, skipping"
+    fi
+fi
+
+###############################################################################
+#                              Install audio tools                            #
+###############################################################################
+read -p "Install audio tools (pavucontrol, alsa-utils, noise-suppression-for-voice)? (y/n) " -r
+if [[ $REPLY == "y" || $REPLY == "Y" ]]; then
+    echo ":: Installing audio tools"
+    sudo pacman -S --noconfirm pavucontrol alsa-utils noise-suppression-for-voice
+fi
+
+###############################################################################
+#                           Install Cloudflare WARP                           #
+###############################################################################
+read -p "Install Cloudflare WARP (cloudflare-warp-bin)? (y/n) " -r
+if [[ $REPLY == "y" || $REPLY == "Y" ]]; then
+    echo ":: Installing cloudflare-warp-bin"
+    sudo pacman -S --noconfirm cloudflare-warp-bin
+    echo ":: Enabling warp-svc"
+    sudo systemctl enable --now warp-svc
 fi
 
 ###############################################################################
@@ -111,10 +182,12 @@ fi
 ###############################################################################
 #                         Install utilities (archives, etc.)                  #
 ###############################################################################
-read -p "Install utilities (ntfs-3g, archive tools, stow)? (y/n) " -r
+read -p "Install utilities (ntfs-3g, archive tools, stow, gnome-disk-utility, nano, xdg-user-dirs)? (y/n) " -r
 if [[ $REPLY == "y" || $REPLY == "Y" ]]; then
     echo ":: Installing utilities"
-    sudo pacman -S --noconfirm ntfs-3g xarchiver unrar unzip stow
+    sudo pacman -S --noconfirm ntfs-3g xarchiver unrar unzip stow gnome-disk-utility nano xdg-user-dirs
+    echo ":: Updating XDG user directories"
+    xdg-user-dirs-update
 fi
 
 ###############################################################################
